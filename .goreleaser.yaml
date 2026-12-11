@@ -1,0 +1,59 @@
+version: 2
+
+project_name: lifna
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: lifna
+    main: .
+    binary: lifna
+    env:
+      - CGO_ENABLED=0
+    goos: [darwin, linux, windows]
+    goarch: [amd64, arm64]
+    ldflags:
+      - -s -w -X github.com/Lifnaio/lifna-cli/cmd.version={{ .Version }} -X github.com/Lifnaio/lifna-cli/cmd.commit={{ .ShortCommit }}
+
+archives:
+  - id: lifna
+    # install.sh depends on this name: lifna_<os>_<arch>.tar.gz
+    name_template: "lifna_{{ .Os }}_{{ .Arch }}"
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    files:
+      - LICENSE
+      - README.md
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  sort: asc
+  filters:
+    exclude: ["^docs:", "^test:", "^ci:"]
+
+homebrew_casks:
+  - name: lifna
+    binaries: [lifna]
+    homepage: https://github.com/Lifnaio/lifna-cli
+    description: Work with your Lifna Drupal sites from the terminal
+    repository:
+      owner: Lifnaio
+      name: homebrew-tap
+      branch: main
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+    commit_author:
+      name: lifna-release-bot
+      email: noreply@github.com
+    # The binary isn't notarised yet, so Gatekeeper would block it on first run.
+    hooks:
+      post:
+        install: |
+          if system_command("/usr/bin/xattr", args: ["-h"]).exit_status == 0
+            system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "#{staged_path}/lifna"]
+          end
