@@ -1,6 +1,6 @@
 # lifna
 
-Command-line tool for [Lifna](https://app.lifna.io) managed Drupal hosting. Open a shell, run Drush, pull your database and clone your code from the terminal.
+Command-line tool for [Lifna](https://cloud.lifna.io) managed Drupal hosting. Open a shell, run Drush, pull your database and clone your code from the terminal.
 
 ## Install
 

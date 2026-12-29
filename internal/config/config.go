@@ -9,7 +9,10 @@ import (
 	"strings"
 )
 
-const DefaultAPIURL = "https://app.lifna.io"
+const DefaultAPIURL = "https://cloud.lifna.io"
+
+// retiredAPIURL was the default up to v1.0.1, so login saved it to users' files.
+const retiredAPIURL = "https://app.lifna.io"
 
 type Config struct {
 	APIURL string `json:"api_url"`
@@ -43,6 +46,10 @@ func Load() (*Config, error) {
 		if err := json.Unmarshal(data, c); err != nil {
 			return nil, err
 		}
+	}
+	if strings.TrimRight(c.APIURL, "/") == retiredAPIURL {
+		// Its tokens are not valid on the new address, so the user signs in again.
+		c = &Config{}
 	}
 	if v := os.Getenv("LIFNA_API_URL"); v != "" {
 		c.APIURL = v
